@@ -19,7 +19,6 @@
 #include <iostream>
 #include <iomanip>
 #include <Windows.h>
-#include <iostream>
 #include <string>
 #include <vector>
 #include <thread>
@@ -33,6 +32,9 @@
 #include <curl/curl.h>
 #include <json/json.h>
 #include <mutex>
+#include <set>
+#include <random>
+
 
 // Global constants
 std::string GITHUB_API_URL;
@@ -40,6 +42,225 @@ int MIN_CONTRIBUTIONS;
 int MAX_FOLLOWERS;
 int SLEEP_TIME; // Sleep time in seconds
 std::string ACCESS_TOKEN;
+
+class Timestamp
+{
+public:
+    Timestamp(int year, int month, int day, int hour, int minutes, int seconds);
+    int getYear();
+    int getMonth();
+    int getDay();
+    int getHour();
+    int getMinute();
+    int getSeconds();
+    bool getExecution();
+    void setYear(int& year);
+    void setMonth(int& month);
+    void setDay(int& day);
+    void setHour(int& hour);
+    void setMinute(int& minutes);
+    void setSeconds(int& seconds);
+    void setExecution(bool& execution);
+    std::chrono::system_clock::time_point get_time_point();
+    static std::chrono::system_clock::time_point get_current_time_point();
+    static std::tm get_current_localtime();
+    static std::tm set_current_localtime(int hour, int minutes, int seconds = 0, std::tm &local_tm = *new std::tm{});
+    static std::string get_current_time();
+    static std::string get_current_date();
+    static std::set<std::chrono::time_point<std::chrono::system_clock, std::chrono::duration<int, std::ratio<60>>>> generate();
+private:
+    int year;
+    int month;
+    int day;
+    int hour;
+    int minutes;
+    int seconds;
+    bool execution;
+};
+
+Timestamp::Timestamp(int year, int month, int day, int hour, int minutes, int seconds)
+{
+    this->year = year;
+    this->month = month;
+    this->day = day;
+    this->hour = hour;
+    this->minutes = minutes;
+    this->seconds = seconds;
+    this->execution = false;
+}
+
+int Timestamp::getYear()
+{
+    return year;
+}
+
+int Timestamp::getMonth()
+{
+    return month;
+}
+
+int Timestamp::getDay()
+{
+    return day;
+}
+
+int Timestamp::getHour()
+{
+    return hour;
+}
+
+int Timestamp::getMinute()
+{
+    return minutes;
+}
+
+int Timestamp::getSeconds()
+{
+    return seconds;
+}
+
+bool Timestamp::getExecution()
+{
+    return execution;
+}
+
+void Timestamp::setYear(int& year)
+{
+    this->year = year;
+}
+
+void Timestamp::setMonth(int& month)
+{
+    this->month = month;
+}
+
+void Timestamp::setDay(int& day)
+{
+    this->day = day;
+}
+
+void Timestamp::setHour(int& hour)
+{
+    this->hour = hour;
+}
+
+void Timestamp::setMinute(int& minutes)
+{
+    this->minutes = minutes;
+}
+
+void Timestamp::setSeconds(int& seconds)
+{
+    this->seconds = seconds;
+}
+
+void Timestamp::setExecution(bool& execution)
+{
+    this->execution = execution;
+}
+
+std::chrono::system_clock::time_point Timestamp::get_time_point()
+{
+    std::tm time = {};
+    time.tm_year = this->year;
+    time.tm_mon = this->month;
+    time.tm_mday = this->day;
+    time.tm_hour = this->hour;
+    time.tm_min = this->minutes;
+    time.tm_sec = this->seconds;
+    std::chrono::system_clock::time_point time_point = std::chrono::system_clock::from_time_t(std::mktime(&time));
+    return time_point;
+}
+
+std::string Timestamp::get_current_time()
+{
+    auto now = std::chrono::system_clock::now();
+    auto time_t_now = std::chrono::system_clock::to_time_t(now);
+    std::tm local_tm;
+    localtime_s(&local_tm, &time_t_now);
+    char timestamp[20];
+    std::strftime(timestamp, sizeof(timestamp), "%d-%m-%Y %H:%M:%S", &local_tm);
+    return std::string(timestamp);
+}
+
+std::chrono::system_clock::time_point Timestamp::get_current_time_point()
+{
+    auto current_time = std::chrono::system_clock::now();
+    return current_time;
+}
+
+std::tm Timestamp::get_current_localtime()
+{
+    auto now = std::chrono::system_clock::now();
+    auto time_t_now = std::chrono::system_clock::to_time_t(now);
+    std::tm local_tm;
+    localtime_s(&local_tm, &time_t_now);
+    return local_tm;
+}
+
+std::tm Timestamp::set_current_localtime(int hour, int minutes, int seconds, std::tm &local_tm)
+{
+    auto now = std::chrono::system_clock::now();
+    auto time_t_now = std::chrono::system_clock::to_time_t(now);
+    localtime_s(&local_tm, &time_t_now);
+    local_tm.tm_hour = hour;
+    local_tm.tm_min = minutes;
+    local_tm.tm_sec = seconds;
+    return local_tm;
+}
+
+std::string Timestamp::get_current_date()
+{
+    auto now = std::chrono::system_clock::now();
+    auto time_t_now = std::chrono::system_clock::to_time_t(now);
+    std::tm local_tm;
+    localtime_s(&local_tm, &time_t_now);
+    char date[11];
+    std::strftime(date, sizeof(date), "%d-%m-%Y", &local_tm);
+    return std::string(date);
+}
+
+std::set<std::chrono::time_point<std::chrono::system_clock, std::chrono::duration<int, std::ratio<60>>>> Timestamp::generate()
+{
+    int start_time = 9;
+    int end_time = 16;
+    int minutes = 60;
+    int offset = 5;
+    std::random_device random_device;
+    std::chrono::duration<int, std::ratio<3600, 1>> hour;
+    auto current_time = std::chrono::system_clock::now();
+    auto current_date = std::chrono::time_point_cast<std::chrono::hours>(current_time);
+    hour = std::chrono::hours(1);
+    std::uniform_int_distribution<int> distribution(0, offset - 1);
+    std::uniform_int_distribution<int> minutes_distribution(0, minutes - 1);
+    std::set<std::chrono::time_point < std::chrono::system_clock, std::chrono::duration<int, std::ratio<60>>>> data;
+    while (data.size() < 10)
+    {
+        auto random_hour = std::chrono::hours(distribution(random_device));
+        auto random_minute = minutes_distribution(random_device);
+        auto random_time = current_date + hour + random_hour + std::chrono::minutes(random_minute);
+        data.insert(random_time);
+    }
+    return data;
+}
+
+class Logger
+{
+public:
+    static void info(std::string log);
+    static void warn(std::string log);
+    static void error(std::string log);
+    static void debug(std::string log);
+    static void instruction(std::string log);
+    static void storage(std::string log);
+    static void command();
+};
+
+enum Command    
+{
+	FOLLOW,
+    DISCARD
+};
 
 // Function to read environment variables from a .env file
 std::map<std::string, std::string> load_env_file(const std::string& filename) {
@@ -118,26 +339,28 @@ bool perform_get_request(const std::string& url, std::string& response) {
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);      // Treat HTTP errors as failures
-    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);       // Follow up to 5 redirects
-    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);        // Prevent signal handling issues in multithreaded apps
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L); // Add timeout for robustness
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);       // Treat HTTP errors as failures
+    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);         // Follow up to 5 redirects
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);          // Prevent signal handling issues in multithreaded apps
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);          // Add timeout for robustness
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 20L);
 
     res = curl_easy_perform(curl);
-    curl_easy_cleanup(curl);
-    curl_slist_free_all(headers);
+
+    long* http_code = nullptr;
+    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, http_code);
+    if (http_code) {
+        std::cerr << "CURL HTTP error: " << http_code << std::endl;
+        return false;
+    }
 
     if (res != CURLE_OK) {
         std::cerr << "CURL error: " << res << std::setw(2) << curl_easy_strerror(res) << std::endl;
         return false;
     }
-    long http_code = 0;
-    curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_code);
-    if (http_code >= 400) {
-        std::cerr << "CURL HTTP error: " << http_code << std::endl;
-        return false;
-    }
+
+    curl_easy_cleanup(curl);
+    curl_slist_free_all(headers);
 
     return true;
 }
@@ -160,11 +383,11 @@ bool is_user_followed(const std::string& username) {
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
-    curl_easy_setopt(curl, CURLOPT_NOBODY, 1L); // HEAD request to check the resource existence
-    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);      // Treat HTTP errors as failures
-    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);       // Follow up to 5 redirects
-    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);        // Prevent signal handling issues in multithreaded apps
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L); // Add timeout for robustness
+    curl_easy_setopt(curl, CURLOPT_NOBODY, 1L);             // HEAD request to check the resource existence
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);        // Treat HTTP errors as failures
+    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);          // Follow up to 5 redirects
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);           // Prevent signal handling issues in multithreaded apps
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);           // Add timeout for robustness
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 20L);
     //curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L); // Debug output for CURL
 
@@ -247,25 +470,121 @@ bool follow_user(const std::string& username) {
 
     std::string url = GITHUB_API_URL + "/user/following/" + username;
     struct curl_slist* headers = NULL;
+
+    std::string response;
+    long http_code = 0;
+
     headers = curl_slist_append(headers, ("Authorization: token " + ACCESS_TOKEN).c_str());
     headers = curl_slist_append(headers, "User-Agent: Slovatus/1.0");
 
     curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl, CURLOPT_BUFFERSIZE, 102400L);
     curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+
     curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
-    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);      // Treat HTTP errors as failures
-    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);       // Follow up to 5 redirects
-    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);        // Prevent signal handling issues in multithreaded apps
-    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L); // Add timeout for robustness
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDS, "");
+    curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, 0L);
+
+    curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, WriteCallback);
+    curl_easy_setopt(curl, CURLOPT_WRITEDATA, &response);
+
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);            // Treat HTTP errors as failures
+    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);              // Follow up to 5 redirects
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);               // Prevent signal handling issues in multithreaded apps
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);               // Add timeout for robustness
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 20L);
-    //curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L); // Debug output for CURL
+    curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);                // Debug output for CURL
+
+    res = curl_easy_perform(curl);
+    if (res == CURLE_OK)
+    {
+        curl_easy_getinfo(curl, CURLINFO_RESPONSE_CODE, &http_code);
+    }
+
+    if (res != CURLE_OK)
+    {
+        std::cout << "CURL error: " << curl_easy_strerror(res) << std::endl;
+    }
+    else if (http_code != 204)
+    {
+        std::cout << "GitHub API error: HTTP " << http_code << std::endl;
+        if (!response.empty())
+        {
+            std::cout << "GitHub user followed..." << std::endl;
+        }
+    }
+
+	curl_easy_cleanup(curl);
+    curl_slist_free_all(headers);
+
+    return (res == CURLE_OK) && http_code == 204;
+}
+
+
+bool discard_user(const std::string& username) {
+    CURL* curl;
+    CURLcode res;
+    curl = curl_easy_init();
+    if (!curl) return false;
+
+    std::string url = GITHUB_API_URL + "/user/following/" + username;
+    struct curl_slist* headers = NULL;
+    headers = curl_slist_append(headers, ("Authorization: token " + ACCESS_TOKEN).c_str());
+    headers = curl_slist_append(headers, "User-Agent: Cpp-GitHub-App/1.0");
+
+    curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+    curl_easy_setopt(curl, CURLOPT_HTTPHEADER, headers);
+    curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "DELETE");
+    curl_easy_setopt(curl, CURLOPT_BUFFERSIZE, 102400L);
+    curl_easy_setopt(curl, CURLOPT_CUSTOMREQUEST, "PUT");
+    curl_easy_setopt(curl, CURLOPT_FAILONERROR, 1L);            // Treat HTTP errors as failures
+    curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);              // Follow up to 5 redirects
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);               // Prevent signal handling issues in multithreaded apps
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L);               // Add timeout for robustness
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 20L);
 
     res = curl_easy_perform(curl);
     curl_easy_cleanup(curl);
     curl_slist_free_all(headers);
 
     return (res == CURLE_OK);
+}
+
+
+void discard_all_users() {
+    std::string url = GITHUB_API_URL + "/user/following";
+    std::string response;
+
+    if (perform_get_request(url, response)) {
+        Json::CharReaderBuilder reader;
+        Json::Value jsonData;
+        std::string errs;
+
+        std::istringstream ss(response);
+        if (Json::parseFromStream(reader, ss, &jsonData, &errs)) {
+            for (const auto& user : jsonData) {
+                std::string username = user["login"].asString();
+                if (discard_user(username)) {
+                    std::cout << "Unfollowed " << username << std::endl;
+                }
+                else {
+                    std::cerr << "Failed to unfollow " << username << std::endl;
+                }
+
+                std::this_thread::sleep_for(std::chrono::seconds(SLEEP_TIME)); // Avoid rate limiting
+            }
+        }
+        else {
+            std::cerr << "JSON parse error while fetching followed users: " << errs << std::endl;
+        }
+    }
+    else {
+        std::cerr << "Failed to fetch followed users." << std::endl;
+    }
+}
+
+void manage_discard() {
+
 }
 
 // Main function to manage following users
@@ -336,7 +655,7 @@ void manage_following() {
             break;
         }
 
-        ++page;
+        page++;
     }
 }
 
@@ -352,6 +671,28 @@ void start()
 {
     std::cout << "Press any key to start the bot...";
     std::cin.get();
+}
+
+void system()
+{
+    if (Command::FOLLOW)
+    {
+        std::thread follow_thread([] {
+            manage_following();
+            });
+        follow_thread.join();
+    }
+    else if (Command::DISCARD)
+    {
+        std::thread discard_thread([] {
+            manage_discard();
+            });
+        discard_thread.join();
+    }
+    else
+    {
+        
+    }
 }
 
 
