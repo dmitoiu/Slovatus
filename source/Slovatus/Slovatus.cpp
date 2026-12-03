@@ -594,7 +594,7 @@ void manage_following() {
     const short MAX_PAGE = 35;
 
     while (follow_count < MAX_FOLLOWERS) {
-        std::string url = GITHUB_API_URL + "/search/users?q=type:user+repos:>0+followers:>100&page=" + std::to_string(page);
+        std::string url = GITHUB_API_URL + "/search/users?q=type:user+location:RU+repos:>0+followers:>0&per_page=100&page=" + std::to_string(page);
         std::string response;
 
         if(page == MAX_PAGE)
