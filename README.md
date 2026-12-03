@@ -17,7 +17,8 @@ The [Slovatus installation guides] includes instructions for installing the proj
 
 ### Standalone Installation
 
-* Create the following requests according to the [Slovatus Project schema]:
+Create the following requests according to the [Slovatus Project schema]:
+
 - `users:follow`
 - `users:unfollow`
 - `users:repos`
