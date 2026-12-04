@@ -616,6 +616,7 @@ void manage_following() {
         if (Json::parseFromStream(reader, ss, &jsonData, &errs)) {
             if (jsonData["items"].empty()) {
                 std::cout << "No more users to process." << std::endl;
+                system("pause");
                 break;
             }
             std::lock_guard<std::mutex> guard(api_mutex);

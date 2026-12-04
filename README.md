@@ -6,9 +6,9 @@ The Slovatus Project is an HTTP GitHub tracker written in C++ and Microsoft Visu
 
 ## Slovatus Project Compile-time Dependencies
 
-* [C++17](https://cplusplus.com) (VC17 required)
-* [Libcurl](https://www.curl.se) (8.17.0+ required)
-* [JSONCPP](https://www.matplotlib.org) (1.9.3 required)
+* [C++17](https://en.cppreference.com/w/cpp/17) (VC17 required)
+* [Libcurl](https://www.curl.se/libcurl) (8.17.0+ required)
+* [JSONCPP](https://www.github.com/open-source-parsers/jsoncpp) (1.9.3 required)
 * [Microsoft Visual C++](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) (required)
 
 ## Installation
@@ -17,11 +17,25 @@ The [Slovatus installation guides] includes instructions for installing the proj
 
 ### Standalone Installation
 
-Create the following requests according to the [Slovatus Project schema]:
+Create the following requests according to the [Slovatus Project requests]:
 
 - `users:follow`
 - `users:unfollow`
 - `users:repos`
+
+## Configuration
+
+The Slovatus Agent uses configuration files located in same location directory as the Portable Executable.
+
+- `.env` - Main Slovatus Agent configuration file for the Portable Executable
+
+#### Slovatus Agent will use the following fields in your working environment
+
+- `GITHUB_API_URL` - default value `https://api.github.com`
+- `MIN_CONTRIBUTIONS` - default value `0`
+- `MAX_FOLLOWERS` - default value `100`
+- `SLEEP_TIME` - default value `1`
+- `ACCESS_TOKEN` - default value `GitHub API Key`
 
 ## Running Graded Unit
 
