@@ -37,7 +37,7 @@ The Slovatus Agent uses configuration files located in same location directory a
 - `SLEEP_TIME` - default value `1`
 - `ACCESS_TOKEN` - default value `GitHub API Key`
 
-## Running Graded Unit
+## Running Slovatus
 
 ### Run-time options:
 
