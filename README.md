@@ -43,6 +43,8 @@ The Slovatus Agent uses configuration files located in same location directory a
 
 * `start <path/to/slovatus.exe>` - Path to entry point file. If unspecified, the current working directory is used.
 
+![](docs/3aa4e2f4f4f74266ff14dc2e0eab25c5.png)
+
 ## License
 
 Copyright [2024] [Darie-Dragos Mitoiu]
