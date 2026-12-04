@@ -47,4 +47,4 @@ The Slovatus Agent uses configuration files located in same location directory a
 
 ## License
 
-Copyright [2024] [Darie-Dragos Mitoiu]
+**Copyright [2024] [Darie-Dragos Mitoiu]**
